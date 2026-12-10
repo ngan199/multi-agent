@@ -13,3 +13,7 @@ invoice_agent = build_invoice_agent()
 from agents.supervisor import build_supervisor  # noqa: E402
 
 supervisor = build_supervisor()
+
+from agents.verification import build_customer_support_graph  # noqa: E402
+
+customer_support = build_customer_support_graph()

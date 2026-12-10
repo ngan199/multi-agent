@@ -5,7 +5,8 @@
   "graphs": {
     "catalog_agent": "./studio_graphs.py:catalog_agent",
     "invoice_agent": "./studio_graphs.py:invoice_agent",
-    "supervisor": "./studio_graphs.py:supervisor"
+    "supervisor": "./studio_graphs.py:supervisor",
+    "customer_support": "./studio_graphs.py:customer_support"
   },
   "env": ".env"
 }

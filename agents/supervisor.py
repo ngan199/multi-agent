@@ -3,8 +3,6 @@ Supervisor agent that routes customer requests to specialised sub-agents.
 
 Each sub-agent is exposed to the supervisor as a tool: the supervisor sends it a
 self-contained request and receives its final answer, then composes the reply to the customer.
-
-Run (from the project root):  python -m agents.supervisor
 """
 from langchain.agents import create_agent
 from langchain.tools import ToolRuntime, tool
@@ -25,6 +23,7 @@ def _ask(agent, request: str, runtime: ToolRuntime) -> str:
     """Run a sub-agent on one request; return its final answer."""
     result = agent.invoke({
         "messages": [HumanMessage(content=request)],
+        "customer_id": runtime.state.get("customer_id"),                # verified customer
         "loaded_memory": runtime.state.get("loaded_memory") or "None",   # saved preferences
     })
     return result["messages"][-1].content
@@ -53,8 +52,8 @@ def ask_invoice_information_subagent(request: str, runtime: ToolRuntime) -> str:
 
     Args:
         request: the invoice part of the customer's message, rewritten as a complete,
-            self-contained question that includes the customer ID (the sub-agent does not
-            see the conversation).
+            self-contained question (the sub-agent does not see the conversation). The
+            verified customer's identity is passed automatically; do not include a customer ID.
     """
     return _ask(invoice_information_subagent, request, runtime)
 
@@ -71,8 +70,16 @@ catalog (albums, tracks, songs, etc.) from the database.
 2. invoice_information_subagent: this subagent is able to retrieve information about a customer's past purchases or invoices
 from the database.
 
-Based on the existing steps that have been taken in the messages, your role is to generate the next subagent that needs to be called.
-This could be one step in an inquiry that needs multiple sub-agent calls."""
+Based on the existing steps that have been taken in the messages, decide which subagent needs to be called next.
+This could be one step in an inquiry that needs multiple sub-agent calls.
+
+FINAL ANSWER:
+The customer cannot see the subagents' results; they only see your reply.
+After the subagents have returned everything needed, reply to the customer with the complete answer:
+- Include all the information the subagents returned that answers the customer's request.
+- Do not change numbers, dates, names or titles; copy them exactly as returned.
+- If a subagent could not find something, say so.
+- Answer every part of the customer's request in one reply."""
 
 supervisor_tools = [ask_music_catalog_subagent, ask_invoice_information_subagent]
 
@@ -98,17 +105,3 @@ def build_supervisor(checkpointer=None, store=None):
 
 
 supervisor = build_supervisor(checkpointer=checkpointer, store=in_memory_store)
-
-
-if __name__ == "__main__":
-    import time
-    import uuid
-
-    question = ("My customer ID is 1. How much was my most recent purchase? "
-                "What albums do you have by U2?")
-    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
-    t0 = time.time()
-    result = supervisor.invoke({"messages": [HumanMessage(content=question)]}, config=config)
-    for message in result["messages"]:
-        message.pretty_print()
-    print(f"\n[supervisor] {len(result['messages'])} messages in {time.time() - t0:.1f}s")

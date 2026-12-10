@@ -4,8 +4,6 @@ store's catalog using SQL tools.
 
 The assistant node decides whether to call a tool or answer; the tool node runs the tool and
 returns the result to the assistant, until no more tools are needed.
-
-Run (from the project root):  python -m agents.catalog_agent
 """
 import ast
 
@@ -183,20 +181,3 @@ music_workflow.add_edge("music_tool_node", "music_assistant")
 
 music_catalog_subagent = music_workflow.compile(name="music_catalog_subagent",
                                                 checkpointer=checkpointer, store=in_memory_store)
-
-
-if __name__ == "__main__":
-    import time
-    import uuid
-
-    from langchain_core.messages import HumanMessage
-
-    question = ("I don't know exactly my favorite genres of music, I just hear several familiar songs, so it can be bored at time,"
-                "can you suggest some popular songs that I can try?")
-    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
-    t0 = time.time()
-    result = music_catalog_subagent.invoke({"messages": [HumanMessage(content=question)]},
-                                           config=config)
-    for message in result["messages"]:
-        message.pretty_print()
-    print(f"\n[catalog-agent] {len(result['messages'])} messages in {time.time() - t0:.1f}s")
