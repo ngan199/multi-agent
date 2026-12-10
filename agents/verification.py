@@ -1,8 +1,8 @@
 """
-Customer support graph with identity verification in front of the supervisor.
+Customer support graph: identity verification, long-term memory and the supervisor.
 
 Flow:
-    START -> verify_info -> (verified) -> supervisor -> END
+    START -> verify_info -> (verified) -> load_memory -> supervisor -> create_memory -> END
                          -> (not yet)  -> human_input -> verify_info
 
 The customer gives a customer ID, email or phone number; an LLM extracts it from the message
@@ -23,6 +23,7 @@ from langgraph.types import interrupt
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
+from agents.memory import create_memory, load_memory
 from agents.state import SubAgentState
 from agents.supervisor import build_supervisor
 from common.db import engine
@@ -104,14 +105,14 @@ def human_input(state: SubAgentState) -> dict:
 
 
 def should_interrupt(state: SubAgentState) -> str:
-    """Verified customers go to the supervisor; everyone else is asked for input."""
+    """Verified customers continue (memory, then supervisor); everyone else is asked for input."""
     return "continue" if state.get("customer_id") else "interrupt"
 
 
 # ---------- graph ----------
 def build_customer_support_graph(checkpointer=None, store=None):
     """
-    Create the customer support graph (verification + supervisor).
+    Create the customer support graph (verification + long-term memory + supervisor).
 
     Args:
         checkpointer: short-term memory (conversation state per thread). Required for
@@ -122,12 +123,16 @@ def build_customer_support_graph(checkpointer=None, store=None):
     workflow = StateGraph(SubAgentState)
     workflow.add_node("verify_info", verify_info)
     workflow.add_node("human_input", human_input)
+    workflow.add_node("load_memory", load_memory)
     workflow.add_node("supervisor", build_supervisor())
+    workflow.add_node("create_memory", create_memory)
     workflow.add_edge(START, "verify_info")
     workflow.add_conditional_edges("verify_info", should_interrupt,
-                                   {"continue": "supervisor", "interrupt": "human_input"})
+                                   {"continue": "load_memory", "interrupt": "human_input"})
     workflow.add_edge("human_input", "verify_info")
-    workflow.add_edge("supervisor", END)
+    workflow.add_edge("load_memory", "supervisor")
+    workflow.add_edge("supervisor", "create_memory")
+    workflow.add_edge("create_memory", END)
     return workflow.compile(name="customer_support", checkpointer=checkpointer, store=store)
 
 
