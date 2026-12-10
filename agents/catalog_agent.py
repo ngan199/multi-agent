@@ -1,8 +1,9 @@
 """
-Music catalog agent, a ReAct agent built from scratch.
+Music catalog agent: a ReAct loop (model node <-> tool node) that answers questions about the
+store's catalog using SQL tools.
 
-The assistant node (LLM + 4 SQL tools on Chinook) decides whether to call a tool or answer;
-the tool node runs the tool and hands the result back, until no more tools are needed.
+The assistant node decides whether to call a tool or answer; the tool node runs the tool and
+returns the result to the assistant, until no more tools are needed.
 
 Run (from the project root):  python -m agents.catalog_agent
 """
@@ -37,7 +38,7 @@ def get_albums_by_artist(artist: str):
 
 @tool
 def get_tracks_by_artist(artist: str):
-    """Get songs by an artist (or similar artists)."""
+    """Get songs by an artist (matches artist names containing the given text)."""
     return db.run(
         f"""
         SELECT Track.Name as SongName, Artist.Name as ArtistName
@@ -126,7 +127,7 @@ music_tool_node = ToolNode(music_tools)
 # ---------- assistant node ----------
 def generate_music_assistant_prompt(memory: str = "None") -> str:
     return f"""
-    You are a member of the assistant team, your role specifically is to focused on helping customers discover and learn about music in our digital catalog.
+    You are a member of the assistant team, your role is specifically focused on helping customers discover and learn about music in our digital catalog.
     If you are unable to find playlists, songs, or albums associated with an artist, it is okay.
     Just inform the customer that the catalog does not have any playlists, songs, or albums associated with that artist.
     You also have context on any saved user preferences, helping you to tailor your response.

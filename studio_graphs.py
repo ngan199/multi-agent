@@ -9,3 +9,7 @@ from agents.invoice_agent import build_invoice_agent
 
 catalog_agent = music_workflow.compile(name="catalog_agent")
 invoice_agent = build_invoice_agent()
+
+from agents.supervisor import build_supervisor  # noqa: E402
+
+supervisor = build_supervisor()

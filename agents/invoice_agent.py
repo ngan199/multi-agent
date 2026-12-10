@@ -1,8 +1,6 @@
 """
-Invoice agent, built with LangChain's pre-built agent (create_agent).
-
-Same assistant <-> tool loop as the catalog agent, generated in one call. It answers billing
-questions: a customer's invoices, their prices, and the employee who handled an invoice.
+Invoice agent: answers billing questions (invoices, prices, support employee) using SQL tools,
+built on LangChain's create_agent.
 
 Run (from the project root):  python -m agents.invoice_agent
 """
@@ -109,7 +107,14 @@ invoice_subagent_prompt = """
 
 # ---------- agent ----------
 def build_invoice_agent(checkpointer=None, store=None):
-    """The pre-built agent loop; Studio passes no memory (it brings its own)."""
+    """
+    Create the invoice agent.
+
+    Args:
+        checkpointer: short-term memory (conversation state per thread). Leave as None when
+            the graph is served by LangGraph Server / Studio, which supplies its own.
+        store: long-term memory (data shared across threads). Same rule as checkpointer.
+    """
     return create_agent(
         llm,
         tools=invoice_tools,
