@@ -1,7 +1,8 @@
 {
   "dependencies": ["."],
   "graphs": {
-    "catalog_agent": "./studio_graphs.py:catalog_agent"
+    "catalog_agent": "./studio_graphs.py:catalog_agent",
+    "invoice_agent": "./studio_graphs.py:invoice_agent"
   },
   "env": ".env"
 }

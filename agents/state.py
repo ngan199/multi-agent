@@ -12,3 +12,15 @@ class State(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]    # each node appends its messages
     loaded_memory: str                                     # saved user preferences (long-term memory)
     remaining_steps: RemainingSteps                        # managed by LangGraph: stops endless loops
+
+
+# State for agents built with langchain's create_agent, which requires its AgentState base
+# (messages + its own control fields). Our fields are added on top.
+from langchain.agents import AgentState
+from typing_extensions import NotRequired
+
+
+class SubAgentState(AgentState):
+    """AgentState + the fields our system shares."""
+    customer_id: NotRequired[str]
+    loaded_memory: NotRequired[str]
