@@ -17,7 +17,7 @@ from the logged-in session or confirm a one-time code sent to the customer.
 
 Served in LangGraph Studio as "customer_support" (see langgraph.json).
 """
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from pydantic import BaseModel, Field
@@ -89,7 +89,7 @@ def verify_info(state: SubAgentState) -> dict:
     customer_id = get_customer_id_from_identifier(identifier)
     if customer_id is not None:
         return {"customer_id": str(customer_id),
-                "messages": [AIMessage(content=(
+                "messages": [SystemMessage(content=(
                     f"Thank you for providing your information! I was able to verify your "
                     f"account with customer id {customer_id}."))]}
 

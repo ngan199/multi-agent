@@ -23,7 +23,7 @@ from common.memory import checkpointer, in_memory_store
 @tool
 def get_albums_by_artist(artist: str):
     """Get albums by an artist."""
-    return db.run(
+    albums = db.run(
         f"""
         SELECT Album.Title, Artist.Name
         FROM Album
@@ -32,12 +32,15 @@ def get_albums_by_artist(artist: str):
         """,
         include_columns=True,
     )
+    # db.run returns "" when the query finds no rows (SQL errors raise instead). An empty
+    # result made the model invent albums, so "nothing found" is stated explicitly.
+    return albums or f"No albums found for artist '{artist}'."
 
 
 @tool
 def get_tracks_by_artist(artist: str):
     """Get songs by an artist (matches artist names containing the given text)."""
-    return db.run(
+    tracks = db.run(
         f"""
         SELECT Track.Name as SongName, Artist.Name as ArtistName
         FROM Album
@@ -47,6 +50,7 @@ def get_tracks_by_artist(artist: str):
         """,
         include_columns=True,
     )
+    return tracks or f"No songs found for artist '{artist}'."
 
 
 @tool
@@ -86,7 +90,8 @@ def get_songs_by_genre(genre: str):
 @tool
 def check_for_songs(song_title):
     """Check if a song exists by its name."""
-    return db.run(f"SELECT * FROM Track WHERE Name LIKE '%{song_title}%';", include_columns=True)
+    songs = db.run(f"SELECT * FROM Track WHERE Name LIKE '%{song_title}%';", include_columns=True)
+    return songs or f"No song found with a title containing '{song_title}'."
 
 
 @tool

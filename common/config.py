@@ -18,5 +18,9 @@ LLM_API_KEY = os.getenv("LLM_API_KEY", "ollama")                        # Ollama
 LLM_TEMPERATURE = 0
 LLM_THINKING = True           # qwen3 reasoning trace on (slower; set False to turn off)
 
+# Evaluation judge: a different model family from LLM_MODEL, so the system's answers are not
+# graded by the model that wrote them. Served by the same OpenAI-compatible server.
+JUDGE_MODEL = os.getenv("JUDGE_MODEL", "gemma3:12b")
+
 CHINOOK_SQL_URL = ("https://raw.githubusercontent.com/lerocha/chinook-database/master/"
                    "ChinookDatabase/DataSources/Chinook_Sqlite.sql")
