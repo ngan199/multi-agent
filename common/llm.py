@@ -6,6 +6,7 @@ from common.config import (JUDGE_MODEL, LLM_API_KEY, LLM_BASE_URL, LLM_MODEL,
 
 
 def get_llm() -> ChatOpenAI:
+    """Create the chat model used by every agent, with the settings from common.config."""
     extra = {} if LLM_THINKING else {"reasoning_effort": "none"}   # Ollama: no qwen3 thinking
     return ChatOpenAI(model=LLM_MODEL, base_url=LLM_BASE_URL, api_key=LLM_API_KEY,
                       temperature=LLM_TEMPERATURE, extra_body=extra)

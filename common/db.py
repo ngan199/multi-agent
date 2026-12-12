@@ -1,4 +1,4 @@
-"""Step 0: the Chinook sample database (music store), built in memory from its SQL script."""
+"""The Chinook sample database (a digital music store), built in memory from its SQL script."""
 import sqlite3
 
 import requests

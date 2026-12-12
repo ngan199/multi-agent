@@ -1,8 +1,8 @@
 """
-Step 0: setup check.
+Setup check.
 
-Loads the model, the Chinook database and both memories, then proves the model can call a
-tool. Run (from the project root):  python -m common.setup_run
+Loads the model, the Chinook database and both memories, then checks that the model can call
+a tool. Run from the project root:  python -m common.setup_run
 """
 import os
 import time
@@ -36,4 +36,4 @@ t0 = time.time()
 reply = llm.bind_tools([get_albums_by_artist]).invoke("Which albums does AC/DC have?")
 print(f"[tool-call] {reply.tool_calls}  ({time.time() - t0:.1f}s)")
 print(f"[tool-call] text={reply.content!r}")
-print("Step 0 OK" if reply.tool_calls else "Step 0: model did not call the tool")
+print("Setup OK" if reply.tool_calls else "Setup failed: model did not call the tool")

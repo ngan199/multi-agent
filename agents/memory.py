@@ -21,6 +21,7 @@ MEMORY_KEY = "user_memory"
 
 
 def _namespace(customer_id) -> tuple[str, str]:
+    """Return the store namespace that holds one customer's profile."""
     return ("memory_profile", str(customer_id))
 
 
@@ -77,7 +78,7 @@ For each key in the object, if there is no new information, do not update the va
 Take a deep breath and think carefully before responding.
 """
 
-# function_calling: the default structured-output mode mangled extracted values with qwen3:8b
+# function_calling: the default structured-output mode returned malformed values with qwen3:8b.
 profile_llm = llm.with_structured_output(UserProfile, method="function_calling")
 
 

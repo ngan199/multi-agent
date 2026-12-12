@@ -32,8 +32,8 @@ def get_albums_by_artist(artist: str):
         """,
         include_columns=True,
     )
-    # db.run returns "" when the query finds no rows (SQL errors raise instead). An empty
-    # result made the model invent albums, so "nothing found" is stated explicitly.
+    # db.run returns "" when the query finds no rows (SQL errors raise instead). "Nothing
+    # found" is stated explicitly, so the model does not mistake an empty result for missing data.
     return albums or f"No albums found for artist '{artist}'."
 
 
@@ -129,6 +129,7 @@ music_tool_node = ToolNode(music_tools)
 
 # ---------- assistant node ----------
 def generate_music_assistant_prompt(memory: str = "None") -> str:
+    """Build the catalog agent's system prompt with the customer's saved preferences."""
     return f"""
     You are a member of the assistant team, your role is specifically focused on helping customers discover and learn about music in our digital catalog.
     If you are unable to find playlists, songs, or albums associated with an artist, it is okay.
@@ -164,6 +165,7 @@ def generate_music_assistant_prompt(memory: str = "None") -> str:
 
 
 def music_assistant(state: State, config: RunnableConfig):
+    """Call the model with the system prompt and the conversation; it answers or calls a tool."""
     memory = state.get("loaded_memory") or "None"
     response = llm_with_music_tools.invoke(
         [SystemMessage(generate_music_assistant_prompt(memory))] + state["messages"])

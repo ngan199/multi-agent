@@ -1,4 +1,4 @@
-"""Step 0: short-term memory (per conversation thread) and long-term memory (across threads)."""
+"""Short-term memory (per conversation thread) and long-term memory (across threads)."""
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.store.memory import InMemoryStore
 

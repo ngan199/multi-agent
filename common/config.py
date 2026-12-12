@@ -1,8 +1,8 @@
 """
-Step 0: run configuration.
+Run configuration: model, server and data settings in one place.
 
-One place for the model settings. ChatOpenAI talks to any OpenAI-compatible server, so
-switching from Ollama to the OpenAI API later only changes LLM_BASE_URL / LLM_MODEL / key.
+The models are reached through ChatOpenAI, which works with any OpenAI-compatible server, so
+switching from Ollama to the OpenAI API only changes LLM_BASE_URL, LLM_MODEL and LLM_API_KEY.
 """
 import os
 
